@@ -74,10 +74,7 @@ class MatchSerializer(serializers.ModelSerializer):
         model = Match
         fields = '__all__'
 
-class MatchCreateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Match
-        fields = ['match_type', 'overs_per_innings', 'team1', 'team2', 'venue', 'date']
+ 
 
 class TossSerializer(serializers.Serializer):
     toss_winner = serializers.PrimaryKeyRelatedField(queryset=Team.objects.all())
@@ -101,3 +98,37 @@ class MatchResultSerializer(serializers.Serializer):
         allow_null=True
     )
     win_margin = serializers.CharField(required=False, allow_blank=True)
+
+class MatchListSerializer(serializers.ModelSerializer):
+    team1_name = serializers.CharField(source='team1.name', read_only=True)
+    team2_name = serializers.CharField(source='team2.name', read_only=True)
+    venue = serializers.CharField(default='Fischer County Ground')
+    
+    class Meta:
+        model = Match
+        fields = ['id', 'team1', 'team2', 'team1_name', 'team2_name', 'venue', 'status', 'match_type']
+
+class PlayerStatsSerializer(serializers.ModelSerializer):
+    player_name = serializers.CharField(source='player.display_name', read_only=True)
+    
+    class Meta:
+        model = PlayerStats
+        fields = ['id', 'player', 'player_name', 'matches_played', 'total_runs', 'total_wickets', 
+                 'highest_score', 'best_bowling_figures', 'batting_average', 'bowling_average']
+
+class PartnershipSerializer(serializers.ModelSerializer):
+    batsman1_name = serializers.CharField(source='batsman1.display_name', read_only=True)
+    batsman2_name = serializers.CharField(source='batsman2.display_name', read_only=True)
+    
+    class Meta:
+        model = Partnership
+        fields = '__all__'
+
+
+
+class MatchCreateSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Match
+        fields = ['id', 'match_type', 'overs_per_innings', 'team1', 'team2', 'venue', 'status']
